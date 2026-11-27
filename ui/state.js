@@ -48,6 +48,21 @@ export const filterRows = (rows, { query = '', runningOnly = false } = {}) => {
   });
 };
 
+const byName = (a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }) || a.id.localeCompare(b.id);
+const comparators = {
+  name: byName,
+  port: (a, b) => a.port - b.port || byName(a, b),
+};
+
+export const SORTS = ['registry', ...Object.keys(comparators)];
+
+// Any order other than the registry's keeps your projects above the services you only watch.
+export const sortRows = (rows, sort = 'registry') => {
+  const compare = comparators[sort];
+  if (!compare) return rows;
+  return [...rows].sort((a, b) => Number(b.managed !== false) - Number(a.managed !== false) || compare(a, b));
+};
+
 export const summarize = (rows) => ({
   total: rows.length,
   running: rows.filter((row) => row.listening).length,

@@ -66,8 +66,14 @@ Give each server its own port and pass it on the command line (`--port 8402 --st
 Vite) so a busy port fails instead of moving. Two entries may share a port only if both `notes`
 say "shared"; while something listens there, both rows show "Port shared".
 
+Keep the entries in order: managed ones first, then the `managed: false` ones, each group sorted
+by `name` (case-insensitive). A new entry goes in its place, not at the end.
+
 `node --test` validates `registry.example.json` and, when present, your `registry.json`,
-including that every `path` and `cwd` exists.
+including that every `path` and `cwd` exists and that the entries are in that order.
+
+The Order menu in the window shows the list in registry order, by name or by port. Name and port
+keep managed entries above the others; the choice is remembered between launches.
 
 ## How it starts and stops servers
 

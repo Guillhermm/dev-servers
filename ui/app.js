@@ -1,4 +1,4 @@
-import { STARTING_GRACE_MS, buildRows, filterRows, launchNotices, summarize } from './state.js';
+import { SORTS, STARTING_GRACE_MS, buildRows, filterRows, launchNotices, sortRows, summarize } from './state.js';
 import { clearNotices, pushNotice, renderList, renderSummary, showLogDialog, showStopDialog } from './view.js';
 
 const POLL_MS = 2000;
@@ -11,6 +11,8 @@ const summaryEl = $('#summary');
 const noticesEl = $('#notices');
 const queryEl = $('#query');
 const runningEl = $('#running-only');
+const sortEl = $('#sort');
+const SORT_KEY = 'dev-servers.sort';
 const stopDialog = $('#stop-dialog');
 const logDialog = $('#log-dialog');
 
@@ -33,7 +35,7 @@ const startingIds = () => {
 
 const render = () => {
   const rows = buildRows(view.list, view.statuses, startingIds());
-  const shown = filterRows(rows, { query: queryEl.value, runningOnly: runningEl.checked });
+  const shown = sortRows(filterRows(rows, { query: queryEl.value, runningOnly: runningEl.checked }), sortEl.value);
   renderList(listEl, shown, { onAction: handleAction, busy: view.busy.size > 0, bridge: hasBridge });
   renderSummary(summaryEl, summarize(rows));
   return rows;
@@ -123,6 +125,22 @@ const loadStaticList = async () => {
   }
 };
 
+const readSort = () => {
+  try {
+    return localStorage.getItem(SORT_KEY);
+  } catch {
+    return null;
+  }
+};
+
+const saveSort = () => {
+  try {
+    localStorage.setItem(SORT_KEY, sortEl.value);
+  } catch {
+    // Storage can be unavailable; the order then resets on the next launch.
+  }
+};
+
 const poll = async () => {
   if (!document.hidden) await refreshStatus();
   setTimeout(poll, POLL_MS);
@@ -131,6 +149,12 @@ const poll = async () => {
 const init = async () => {
   queryEl.addEventListener('input', render);
   runningEl.addEventListener('change', render);
+  const savedSort = readSort();
+  if (SORTS.includes(savedSort)) sortEl.value = savedSort;
+  sortEl.addEventListener('change', () => {
+    saveSort();
+    render();
+  });
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) refreshStatus();
   });

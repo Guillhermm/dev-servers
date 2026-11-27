@@ -2,6 +2,20 @@
   "version": 1,
   "servers": [
     {
+      "id": "my-api",
+      "name": "My API",
+      "path": "/Users/you/projects/my-api",
+      "cwd": "/Users/you/projects/my-api/backend",
+      "port": 8403,
+      "host": "127.0.0.1",
+      "start": ["python3", "-m", "uvicorn", "main:app", "--port", "8403"],
+      "env": { "APP_ENV": "development" },
+      "url": "http://127.0.0.1:8403/docs",
+      "health": { "type": "tcp" },
+      "managed": true,
+      "notes": "FastAPI backend; cwd is a subfolder of path."
+    },
+    {
       "id": "my-static-site",
       "name": "My Static Site",
       "path": "/Users/you/projects/my-static-site",
@@ -28,20 +42,6 @@
       "health": { "type": "tcp" },
       "managed": true,
       "notes": "Vite dev server, pinned to its own port."
-    },
-    {
-      "id": "my-api",
-      "name": "My API",
-      "path": "/Users/you/projects/my-api",
-      "cwd": "/Users/you/projects/my-api/backend",
-      "port": 8403,
-      "host": "127.0.0.1",
-      "start": ["python3", "-m", "uvicorn", "main:app", "--port", "8403"],
-      "env": { "APP_ENV": "development" },
-      "url": "http://127.0.0.1:8403/docs",
-      "health": { "type": "tcp" },
-      "managed": true,
-      "notes": "FastAPI backend; cwd is a subfolder of path."
     },
     {
       "id": "ollama",

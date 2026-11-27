@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { sortRows } from '../ui/state.js';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const read = (name) => JSON.parse(readFileSync(join(root, name), 'utf8'));
@@ -44,6 +45,11 @@ for (const [file, registry] of registries) {
       if (entries.length === 1) continue;
       for (const e of entries) assert.match(e.notes, /shared/i, `port ${port}: ${e.id} must say the port is shared`);
     }
+  });
+
+  test(`${file}: managed entries first, then the rest, each group by name`, () => {
+    const expected = sortRows(servers, 'name').map((s) => s.id);
+    assert.deepEqual(servers.map((s) => s.id), expected, 'insert a new entry at its place, not at the end');
   });
 
   test(`${file}: start is a non-empty argv of strings`, () => {

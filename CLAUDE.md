@@ -17,7 +17,9 @@ registering a server is a local edit with no commit; `registry.example.json` is 
 template and must stay free of anything personal. Each entry has `id` (`^[a-z0-9-]+$`), `name`, `path`, `cwd`,
 `port`, `host`, `start` (an argv array, never a shell string), `env`, `url`, `health`, `managed`
 and `notes`. `managed: false` marks services that are not his to stop (Ollama, open-webui,
-Caddy): the app shows their status and never offers Stop. Ports are unique, except the Vite (5173) and
+Caddy): the app shows their status and never offers Stop. Entries are ordered managed first, then `managed: false`, each group by `name`; a new entry is
+inserted at its place, and `node --test` fails otherwise (it reuses `sortRows` from `ui/state.js`).
+Ports are unique, except the Vite (5173) and
 Astro (4321) defaults still shared by a few projects until each moves; new ones take the next free
 84xx.
 

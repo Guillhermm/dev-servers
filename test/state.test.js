@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildRows, filterRows, summarize } from '../ui/state.js';
+import { SORTS, buildRows, filterRows, sortRows, summarize } from '../ui/state.js';
 
 const list = [
   { id: 'a', name: 'Alpha', port: 8417, url: 'http://127.0.0.1:8417/', managed: true, notes: 'static' },
@@ -77,4 +77,27 @@ test('a server just started cannot be started again before it listens', () => {
   const row = byId(buildRows(list, [], new Set(['b'])), 'b');
   assert.equal(row.state, 'stopped');
   assert.equal(row.canStart, false);
+});
+
+test('registry order is the list as given', () => {
+  const rows = buildRows(list, []);
+  assert.deepEqual(sortRows(rows, 'registry').map((row) => row.id), ['a', 'b', 'c', 'd', 'o']);
+  assert.deepEqual(sortRows(rows, 'unknown').map((row) => row.id), ['a', 'b', 'c', 'd', 'o']);
+});
+
+test('name order keeps managed entries first, case-insensitive', () => {
+  const rows = buildRows([{ ...list[4], name: 'aardvark' }, ...list.slice(0, 4)], []);
+  assert.deepEqual(sortRows(rows, 'name').map((row) => row.id), ['a', 'b', 'd', 'c', 'o']);
+});
+
+test('port order breaks ties by name and keeps managed entries first', () => {
+  const rows = buildRows([{ ...list[4], port: 1025 }, ...list.slice(0, 4)], []);
+  assert.deepEqual(sortRows(rows, 'port').map((row) => row.id), ['d', 'c', 'a', 'b', 'o']);
+});
+
+test('sorting does not change the input', () => {
+  const rows = buildRows(list, []);
+  sortRows(rows, 'name');
+  assert.deepEqual(rows.map((row) => row.id), ['a', 'b', 'c', 'd', 'o']);
+  assert.deepEqual(SORTS, ['registry', 'name', 'port']);
 });
