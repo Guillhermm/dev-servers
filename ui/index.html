@@ -12,15 +12,15 @@
 <header class="bar">
   <h1>Dev Servers</h1>
   <span id="summary" class="summary" aria-live="polite"></span>
-  <input id="query" type="search" placeholder="Filter by name, port or note" aria-label="Filter servers" autocomplete="off">
-  <label class="toggle"><input id="running-only" type="checkbox"> Running only</label>
-  <label class="toggle">Order
+  <label class="toggle sort-field">Order
     <select id="sort">
       <option value="registry">Registry</option>
       <option value="name">Name</option>
       <option value="port">Port</option>
     </select>
   </label>
+  <input id="query" type="search" placeholder="Filter by name, port or note" aria-label="Filter servers" autocomplete="off">
+  <label class="toggle"><input id="running-only" type="checkbox"> Running only</label>
 </header>
 <main>
   <ul id="list" class="list"></ul>
